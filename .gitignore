@@ -1,0 +1,9 @@
+# Only project sources and documentation belong here.
+*
+!.gitignore
+!receiver.py
+!bridge.js
+!viewer.html
+!README.md
+!test_receiver.py
+!preview.png

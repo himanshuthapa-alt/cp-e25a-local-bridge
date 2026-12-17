@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>CP-E25A · Local monitor</title>
+<style>body{background:#10181c;color:#edf4f4;font:16px/1.5 Segoe UI;padding:0 14px;box-sizing:border-box;margin:5vh auto;width:min(92%,880px)}header{display:flex;align-items:center;justify-content:space-between}b{color:#78e1c1}header{gap:12px}img{width:100%;aspect-ratio:16/9;background:#080c0e;border-radius:10px;object-fit:contain}
+button,a{background:#a6edd6;color:#102d29;padding:10px 14px;border:0;border-radius:6px;font:bold 14px Segoe UI;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0;display:inline-block}textarea{width:100%;height:160px}p{color:#becfd3}</style>
+<header><h2>CP-E25A / Local monitor</h2><b id=statusText>Waiting for camera</b></header>
+<img id=preview alt=" "><p>Keep CP-E25A playing in Chrome. Use its circular four-arrow icon for pan and tilt. This local copy is video only.</p>
+<button onclick="copy(scriptBox.value,this)">Copy bridge script</button>
+<button onclick="copy(location.href+'live.mjpg',this)">Copy Python / VLC URL</button><a href="frame.jpg" download="camera.jpg">Save frame</a>
+<p>Select only CP-E25A. Review the script below, then run it in the EZYKAM+ tab’s DevTools Console. Allow local network access if prompted. The script sends JPEG frames only to this PC. Stop with the button in the camera tab.</p>
+<details><summary>Review bridge script</summary><textarea readonly id=scriptBox>CODEHERE</textarea></details>
+<script>async function copy(s,b){await navigator.clipboard.writeText(s);let old=b.innerText;b.innerText='Copied';setTimeout(()=>b.innerText=old,1500)}
+async function tick() {
+  let ok = false;
+  try {
+    const response = await fetch('frame.jpg');
+    if (response.ok) {
+      const old = preview.src;
+      preview.src = URL.createObjectURL(await response.blob());
+      if (old) URL.revokeObjectURL(old);
+      ok = true;
+    }
+  } catch {}
+  if (!ok) preview.removeAttribute('src');
+  statusText.innerText = ok ? 'Live • local copy' : 'Waiting for camera';
+  setTimeout(tick, ok ? 125 : 1500);
+}
+tick();
+</script>
