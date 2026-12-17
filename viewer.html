@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>CP-E25A · Local monitor</title>
-<style>body{background:#10181c;color:#edf4f4;font:16px/1.5 Segoe UI;padding:0 14px;box-sizing:border-box;margin:5vh auto;width:min(92%,880px)}header{display:flex;align-items:center;justify-content:space-between}b{color:#78e1c1}header{gap:12px}img{width:100%;aspect-ratio:16/9;background:#080c0e;border-radius:10px;object-fit:contain}
-button,a{background:#a6edd6;color:#102d29;padding:10px 14px;border:0;border-radius:6px;font:bold 14px Segoe UI;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0;display:inline-block}textarea{width:100%;height:160px}p{color:#becfd3}</style>
+<style>body{background:#10181c;color:#edf4f4;font:16px/1.5 system-ui,"Segoe UI",sans-serif;padding:0 14px;box-sizing:border-box;margin:5vh auto;width:min(92%,880px)}header{display:flex;align-items:center;justify-content:space-between}b{color:#78e1c1}header{gap:12px}img{width:100%;aspect-ratio:16/9;background:#080c0e;border-radius:10px;object-fit:contain}
+button,a{background:#a6edd6;color:#102d29;padding:10px 14px;border:0;border-radius:6px;font:bold 14px system-ui,"Segoe UI",sans-serif;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0;display:inline-block}textarea{width:100%;height:160px}p{color:#becfd3}</style>
 <header><h2>CP-E25A / Local monitor</h2><b id=statusText>Waiting for camera</b></header>
 <img id=preview alt=" "><p>Keep CP-E25A playing in Chrome. Use its circular four-arrow icon for pan and tilt. This local copy is video only.</p>
 <button onclick="copy(scriptBox.value,this)">Copy bridge script</button>
@@ -19,7 +19,10 @@ async function tick() {
       ok = true;
     }
   } catch {}
-  if (!ok) preview.removeAttribute('src');
+  if (!ok && preview.src) {
+    URL.revokeObjectURL(preview.src);
+    preview.removeAttribute('src');
+  }
   statusText.innerText = ok ? 'Live • local copy' : 'Waiting for camera';
   setTimeout(tick, ok ? 125 : 1500);
 }
