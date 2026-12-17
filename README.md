@@ -12,7 +12,7 @@ Use a live CP Plus CP-E25A feed in VLC or Python while it plays in the signed-in
 
 Requires Python 3.10 or later, desktop Chrome and an authorized [ezyKam+](https://web.ezykam.com/) session. The receiver uses only the Python standard library.
 
-1. Download the repository and open a terminal in its folder. Run `python receiver.py`. The monitor opens in your default browser. Use `python receiver.py --no-browser` to print its private URL instead.
+1. Download the repository and open a terminal in its folder. Run `python receiver.py`. The monitor opens in your default browser. Use `python receiver.py --no-browser` to print its private URL instead. It listens on port 8876; if that port is busy, add `--port 8877` (or another free port).
 2. In Chrome, play just one camera named **CP-E25A**. Keep it selected.
 3. In the monitor, expand **Review bridge script**. Check the code in [bridge.js](bridge.js) and the generated destination before running anything in a signed-in page. The receiver substitutes a new loopback URL for `URLHERE` on each launch.
 4. If you understand and trust the script, use **Copy bridge script** and run it in the Console of the camera tab. Chrome may request local network access. Do not disable browser protections.

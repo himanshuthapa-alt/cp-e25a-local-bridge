@@ -33,6 +33,39 @@ class BridgeTests(unittest.TestCase):
         app.stamp -= 5
         self.assertEqual(self.request(frame)[0], 503)
 
+    def raw(self, method, path, headers):
+        self.client.request(method, path, headers=headers)
+        r = self.client.getresponse()
+        r.read()
+        return r
+
+    def test_preflight(self):
+        push = app.prefix + "/push"
+        host = app.base[7:]
+        r = self.raw("OPTIONS", push, {"Host": host, "Origin": app.site})
+        self.assertEqual(r.status, 204)
+        self.assertEqual(r.getheader("Access-Control-Allow-Origin"), app.site)
+        self.assertEqual(r.getheader("Access-Control-Allow-Private-Network"), "true")
+        r = self.raw("OPTIONS", push, {"Host": host, "Origin": "https://example.org"})
+        self.assertEqual(r.status, 403)
+        self.assertIsNone(r.getheader("Access-Control-Allow-Origin"))
+        r = self.raw("OPTIONS", "/push", {"Host": host, "Origin": app.site})
+        self.assertEqual(r.status, 403)
+
+    def test_wrong_host(self):
+        # Blocks DNS rebinding: a page on another name must not reach the receiver.
+        image = b"\xff\xd8test\xff\xd9"
+        self.assertEqual(self.request(app.prefix + "/push", image)[0], 204)
+        for host in ("evil.example:8876", "localhost:" + str(app.port)):
+            headers = {"Host": host, "Origin": app.site}
+            self.assertEqual(self.raw("GET", app.prefix + "/", headers).status, 403)
+            self.assertEqual(self.raw("GET", app.prefix + "/frame.jpg", headers).status, 403)
+            self.client.request("POST", app.prefix + "/push", image, headers)
+            r = self.client.getresponse()
+            r.read()
+            self.assertEqual(r.status, 403)
+            self.client.close()
+
     def test_stream(self):
         image = b"\xff\xd8sample\xff\xd9"
         self.request(app.prefix + "/push", image)

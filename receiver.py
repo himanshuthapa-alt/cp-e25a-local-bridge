@@ -4,7 +4,23 @@ from pathlib import Path
 from threading import Condition
 import secrets, time, sys, webbrowser
 
-port = 8876
+def option(name, default):
+    """Return the value after `name` in the command line, or `default`."""
+    args = sys.argv[1:]
+    if name in args:
+        i = args.index(name) + 1
+        if i < len(args):
+            return args[i]
+        sys.exit(f"{name} needs a value")
+    return default
+
+
+try:
+    port = int(option("--port", "8876"))
+    if not 1 <= port <= 65535:
+        raise ValueError
+except ValueError:
+    sys.exit("--port must be a number from 1 to 65535")
 site = "https://web.ezykam.com"
 base = "http://127.0.0.1:" + str(port)
 key = secrets.token_hex(24)
@@ -124,7 +140,13 @@ page = (
     .replace("CODEHERE", html.escape(js))
 )
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as error:
+        sys.exit(
+            f"Cannot listen on port {port}: {error.strerror}. "
+            f"Is the receiver already running? Stop it, or use --port {port + 1 if port < 65535 else 8877}."
+        )
     print(base + prefix + "/", flush=True)
     if "--no-browser" not in sys.argv:
         webbrowser.open(base + prefix + "/")
